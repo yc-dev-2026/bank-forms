@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+<title>经营贷客户情况采集表</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f5;color:#333;padding-bottom:80px}
+.header{background:linear-gradient(135deg,#059669,#047857);color:#fff;padding:20px 16px;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.header h1{font-size:20px;margin-bottom:4px}
+.header p{font-size:13px;opacity:.85}
+.section{background:#fff;margin:12px 16px;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.section-title{background:#ecfdf5;padding:12px 16px;font-size:15px;font-weight:700;color:#047857;border-bottom:1px solid #d1fae5}
+.field{padding:12px 16px;border-bottom:1px solid #f0f0f0}
+.field:last-child{border-bottom:none}
+.field-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.field-label{font-weight:600;font-size:14px;color:#555;min-width:70px;flex-shrink:0}
+.options{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.options label{display:inline-flex;align-items:center;gap:4px;font-size:14px;cursor:pointer;white-space:nowrap}
+.options input[type=radio],.options input[type=checkbox]{accent-color:#059669;width:16px;height:16px}
+input[type=text],input[type=number],select{border:1px solid #ddd;border-radius:8px;padding:8px 12px;font-size:14px;transition:border-color .2s}
+input:focus,select:focus{outline:none;border-color:#059669;box-shadow:0 0 0 3px rgba(5,150,105,.1)}
+.inline-input{width:80px!important;display:inline-block;margin:0 2px}
+.small-input{width:60px!important;display:inline-block;margin:0 2px}
+.medium-input{width:120px!important;display:inline-block;margin:0 2px}
+.flex-input{flex:1;max-width:200px}
+.full-width{width:100%}
+.inline-text{font-size:14px;color:#666}
+.cond{display:none}
+.submit-area{position:fixed;bottom:0;left:0;right:0;background:#fff;padding:12px 16px;box-shadow:0 -2px 8px rgba(0,0,0,.1);display:flex;gap:12px;z-index:100}
+.btn{flex:1;padding:14px;border:none;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer;transition:all .2s}
+.btn-generate{background:#059669;color:#fff}
+.btn-generate:active{background:#047857;transform:scale(.98)}
+.btn-reset{background:#f0f0f0;color:#666}
+.btn-reset:active{background:#e0e0e0}
+.modal-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:200;justify-content:center;align-items:center;padding:16px}
+.modal{background:#fff;border-radius:16px;width:100%;max-width:500px;max-height:80vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.modal-header{padding:16px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center}
+.modal-header h2{font-size:18px;color:#059669}
+.modal-body{flex:1;overflow-y:auto;padding:16px;font-size:14px;line-height:1.8;white-space:pre-wrap}
+.modal-footer{padding:12px 16px;border-top:1px solid #eee;display:flex;gap:8px}
+.btn-copy{background:#059669;color:#fff;flex:1;padding:12px;border:none;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer}
+.btn-close{background:#f0f0f0;color:#666;padding:12px 16px;border:none;border-radius:8px;font-size:15px;cursor:pointer}
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#22c55e;color:#fff;padding:10px 24px;border-radius:20px;font-size:14px;z-index:300;box-shadow:0 4px 12px rgba(34,197,94,.4);display:none}
+@media(max-width:360px){.field-label{min-width:55px;font-size:13px}.options{font-size:13px}.field{padding:10px 12px}}
+</style>
+</head>
+<body>
+
+<div class="header">
+<h1>🏢 客户情况采集表 — 经营贷</h1>
+<p>企业主/个体户适用 · 填完点底部"生成并复制"发给贷款顾问</p>
+</div>
+
+<form id="form">
+
+<!-- 一、个人信息 -->
+<div class="section">
+<div class="section-title">一、个人信息</div>
+<div class="field">
+  <div class="field-row">
+    <span class="field-label">姓名</span>
+    <input type="text" id="name" class="flex-input" placeholder="真实姓名">
+  </div>
+</div>
+<div class="field">
+  <div class="field-row">
+    <span class="field-label">年龄</span>
+    <input type="number" id="age" class="inline-input" placeholder="岁" min="18" max="65"> 岁
+  </div>
+</div>
+<div class="field">
+  <div class="field-row">
+    <span class="field-label">手机号</span>
+    <input type="text" id="phone" class="flex-input" placeholder="实名手机号">
+  </div>
+</div>
+<div class="field">
+  <div class="field-row">
+    <span class="field-label">手机归属地</span>
+    <div class="options">
+      <label><input type="radio" name="phoneLocation" value="盐城" checked> 盐城</label>
+      <label><input type="radio" name="phoneLocation" value="外地"> 外地</label>
+      <input type="text" id="phoneCity" placeholder="城市名" style="width:100px;display:none">
+    </div>
+  </div>
+</div>
+<div class="field">
+  <div class="field-row">
+    <span class="field-label">户籍</span>
+    <div class="options">
+      <label><input type="radio" name="hukou" value="盐城本地" checked> 盐城本地</label>
+      <label><input type="radio" name="hukou" value="外地"> 外地</label>
+      <input type="text" id="hukouCity" placeholder="城市名" style="width:100px;display:none">
+    </div>
+  </div>
+</div>
+<div class="field">
+  <div class="field-row">
+    <span class="field-label">婚姻状况</span>
+    <div class="options">
+      <label><input type="radio" name="marital" value="未婚"> 未婚</label>
+      <label><input type="radio" name="marital" value="已婚"> 已婚</label>
+      <label><input type="radio" name="marital" value="离异"> 离异</label>
+    </div>
+  </div>
+</div>
+<div class="field">
+  <div class="field-row">
+    <span class="field-label">配偶共签</span>
+    <div class="options">
+      <label><input type="radio" name="spouseSign" value="是"> 是</label>
+      <label><input type="radio" name="spouseSign" value="否"> 否</label>
+    </div>
+  </div>
+</div>
+<div class="field">
+  <div class="field-row">
+    <span class="field-label">配偶诉讼</span>
+    <div class="options">
+      <label><input type="radio" name="spouseSue" value="无"> 无</label>
+      <label><input type="radio" name="spouseSue" value="有"> 有</label>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- 二、企业信息 -->
+<div class="section">
+<div class="section-title">二、企业信息</div>
+<div class="field">
+  <div class="field-row">
+    <span class="field-label">企业名称</span>
+    <input type="text" id="companyName" class="full-width" placeholder="营业执照全称">
+  </div>
+</div>
+<div class="field">
+  <div class="field-row">
+    <span class="field-label">企业类型</span>
+    <div class="options">
+      <label><input type="radio" name="companyType" value="个体工商户"> 个体工商户</label>
+      <label><input type="radio" name="companyType" value="有限公司"> 有限公司</label>
+      <label><input type="radio" name="companyType" value="个人独资"> 个人独资</label>
+      <label><input type="radio" name="companyType" value="其他"> 其他</label>
+    </div>
+  </div>
+</div>
+<div class="field">
+  <div class="field-row">
+    <span class="field-label">成立日期</span>
+    <input type="text" id="establishedYear" class="small-input" placeholder="年"> 年
+    <input type="text" id="establishedMonth" class="small-input" placeholder="月"> 月
+    <span class="inline-text">（已经营 <input type="text" id="operatingYears" class="small-input" placeholder="年"> 年）</span>
+  </div>
+</div>
+<div class="field">
+  <div class="field-row">
+    <span class="field-label">所属行业</span>
+    <input type="text" id="industry" class="flex-input" placeholder="如：餐饮、零售、养殖等">
+  </div>
+</div>
+</div>
+
+<!-- 三、法人/股东身份 -->
+<div class="section">
+<div class="section-title">三、法人/股东身份</div>
+<div class="field">
+  <div class="field-row">
+    <span class="field-label">您的角色</span>
+    <div class="options">
+      <label><input type="radio" name="role" value="法人"> 法人</label>
+      <label><input type="radio" name="role" value="股东"> 股东</label>
+      <label><input type="radio" name="role" value="实控人"> 实控人</label>
+    </div>
+  </div>
+</div>
+<div class="field">
+  <div class="field-row">
+    <span class="field-label">持股比例</span>
+    <input type="text" id="shareRatio" class="inline-input" placeholder="%"> %
+  </div>
+</div>
+<div class="field">
+  <div class="field-row">
+    <span class="field-label">法人变更</span>
+    <div class="options">
+      <label><input type="radio" name="legalChange" value="未变更"> 未变更</label>
+      <label><input type="radio" name="legalChange" value="已变更"> 已变更</label>
+    </div>
+    <span class="cond" id="legalChangeSpan">
+      <input type="text" id="legalChangeMonths" class="small-input" placeholder="月"> 个月
+    </span>
+  </div>
+</div>
+</div>
+
+<!-- 四、经营数据 -->
+<div class="section">
+<div class="section-title">四、经营数据</div>
+<div class="field">
+  <div class="field-row">
+    <span class="field-label">年营业额</span>
+    <span class="inline-text">约</span>
+    <input type="text" id="annualRevenue" class="inline-input" placeholder="万"> 万
+  </div>
+</div>
+<div class="field">
+  <div class="field-row">
+    <span class="field-label">年开票金额</span>
+    <span class="inline-text">约</span>
+    <input type="text" id="annualInvoice" class="inline-input" placeholder="万"> 万
+    <span class="inline-text">（近12月）</span>
+  </div>
+</div>
+<div class="field">
+  <div class="field-row">
+    <span class="field-label">年纳税金额</span>
+    <span class="inline-text">约</span>
+    <input type="text" id="annualTax" class="inline-input" placeholder="万"> 万
+  </div>
+</div>
+<div class="field">
+  <div class="field-row">
+    <span class="field-label">纳税评级</span>
+    <div class="options">
+      <label><input type="radio" name="taxRating" value="A"> A</label>
+      <label><input type="radio" name="taxRating" value="B"> B</label>
+      <label><input type="radio" name="taxRating" value="C"> C</label>
+      <label><input type="radio" name="taxRating" value="D"> D</label>
+      <label><input type="radio" name="taxRating" value="M"> M</label>
+    </div>
+  </div>
+</div>
+<div class="field">
+  <div class="field-row">
+    <span class="field-label">银联收款码</span>
+    <div class="options">
+      <label><input type="radio" name="hasUnionpay" value="有"> 有</label>
+      <label><input type="radio" name="hasUnionpay" value="无"> 无</label>
+    </div>
+  </div>
+  <div class="cond" id="unionpayDetail" style="margin-top:6px">
+    <span class="inline-text">入网</span>
+    <input type="text" id="unionpayMonths" class="small-input" placeholder="月"> 月，
+    <span class="inline-text">月均</span>
+    <input type="text" id="unionpayMonthly" class="inline-input" placeholder="万"> 万
+    <input type="text" id="unionpayTransactions" class="small-input" placeholder="笔"> 笔
+  </div>
+</div>
+<div class="field">
+  <div class="field-row">
+    <span class="field-label">微信/支付宝</span>
+    <div class="options">
+      <label><input type="radio" name="hasWxpay" value="有"> 有</label>
+      <label><input type="radio" name="hasWxpay" value="无"> 无</label>
+    </div>
+  </div>
+  <div class="cond" id="wxpayDetail" style="margin-top:6px">
+    <span class="inline-text">月均</span>
+    <input type="text" id="wxpayMonthly" class="inline-input" placeholder="万"> 万
+  </div>
+</div>
+<div class="field">
+  <div class="field-row">
+    <span class="field-label">烟草许可证</span>
+    <div class="options">
+      <label><input type="radio" name="hasTobacco" value="有"> 有</label>
+      <label><input type="radio" name="hasTobacco" value="无"> 无</label>
+    </div>
+  </div>
+  <div class="cond" id="tobaccoDetail" style="margin-top:6px">
+    <span class="inline-text">档位：</span>
+    <input type="text" id="tobaccoLevel" class="small-input" placeholder="档"> 档
+  </div>
+</div>
+</div>
+
+<!-- 五、资产情况 -->
+<div class="section">
+<div class="section-title">五、资产情况</div>
+<div class="field">
+  <div class="field-row">
+    <span class="field-label">名下房产</span>
+    <div class="options">
+      <label><input type="radio" name="hasHouse" value="无"> 无</label>
+      <label><input type="radio" name="hasHouse" value="有"> 有</label>
+    </div>
+  </div>
+  <div class="cond" id="houseDetail" style="margin-top:6px">
+    <input type="text" id="houseCount" class="small-input" placeholder="套"> 套，
+    <select id="houseType" style="width:auto;border:1px solid #ddd;border-radius:8px;padding:8px;font-size:14px">
+      <option value="">--类型--</option>
+      <option value="商品房">商品房</option>
+      <option value="自建房">自建房</option>
+      <option value="按揭中">按揭中</option>
+      <option value="全款">全款</option>
+    </select>
+  </div>
+</div>
+<div class="field">
+  <div class="field-row">
+    <span class="field-label">经营场地</span>
+    <div class="options">
+      <label><input type="radio" name="businessPlace" value="自有"> 自有</label>
+      <label><input type="radio" name="businessPlace" value="租赁"> 租赁</label>
+      <label><input type="radio" name="businessPlace" value="家庭住所"> 家庭住所</label>
+    </div>
+  </div>
+</div>
+<div class="field">
+  <div class="field-row">
+    <span class="field-label">名下车产</span>
+    <div class="options">
+      <label><input type="radio" name="hasCar" value="无"> 无</label>
+      <label><input type="radio" name="hasCar" value="有"> 有</label>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- 六、已有贷款 & 信用卡 -->
+<div class="section">
+<div class="section-title">六、已有贷款 &amp; 信用卡</div>
+<div class="field">
+  <div class="field-row">
+    <span class="field-label">个人信用贷</span>
+    <input type="text" id="personalLoanCount" class="small-input" placeholder="笔"> 笔
+    <span class="inline-text">（余额约</span>
+    <input type="text" id="personalLoanBalance" class="inline-input" placeholder="万"> 万）
+  </div>
+</div>
+<div class="field">
+  <div class="field-row">
+    <span class="field-label">企业经营贷</span>
+    <input type="text" id="bizLoanCount" class="small-input" placeholder="笔"> 笔
+    <span class="inline-text">（余额约</span>
+    <input type="text" id="bizLoanBalance" class="inline-input" placeholder="万"> 万）
+  </div>
+</div>
+<div class="field">
+  <div class="field-row">
+    <span class="field-label">小贷/网贷</span>
+    <input type="text" id="wdCount" class="small-input" placeholder="笔"> 笔
+  </div>
+</div>
+<div class="field">
+  <div class="field-row">
+    <span class="field-label">信用卡</span>
+    <input type="text" id="cardCount" class="small-input" placeholder="张"> 张
+    <span class="inline-text">（总额</span>
+    <input type="text" id="cardTotal" class="inline-input" placeholder="万"> 万，
+    <span class="inline-text">已用</span>
+    <input type="text" id="cardUsed" class="inline-input" placeholder="万"> 万，
+    <span class="inline-text">使用率</span>
+    <input type="text" id="cardRate" class="small-input" placeholder="%">%）
+  </div>
+</div>
+<div class="field">
+  <div class="field-row">
+    <span class="field-label">按揭/抵押</span>
+    <div class="options">
+      <label><input type="radio" name="hasMortgage" value="无"> 无</label>
+      <label><input type="radio" name="hasMortgage" value="有"> 有</label>
+    </div>
+    <span class="cond" id="mortgageDetail">
+      <span class="inline-text">（银行：</span>
+      <input type="text" id="mortBank" class="medium-input" placeholder="银行">，
+      <span class="inline-text">金额</span>
+      <input type="text" id="mortAmount" class="inline-input" placeholder="万"> 万）
+    </span>
+  </div>
+</div>
+<div class="field">
+  <div class="field-row">
+    <span class="field-label">对外担保</span>
+    <div class="options">
+      <label><input type="radio" name="hasGuarantee" value="无"> 无</label>
+      <label><input type="radio" name="hasGuarantee" value="有"> 有</label>
+    </div>
+    <span class="inline-text cond" id="guaranteeSpan">（</span>
+    <input type="text" id="guaranteeAmount" class="inline-input cond" placeholder="万">
+    <span class="inline-text cond" id="guaranteeSpan2">万）</span>
+  </div>
+</div>
+<div class="field">
+  <div class="field-row">
+    <span class="field-label">总负债</span>
+    <span class="inline-text">约</span>
+    <input type="text" id="totalDebt" class="inline-input" placeholder="万"> 万
+  </div>
+</div>
+</div>
+
+<!-- 七、征信状况 -->
+<div class="section">
+<div class="section-title">七、征信状况</div>
+<div class="field">
+  <div class="field-row">
+    <span class="field-label">近5年逾期</span>
+    <div class="options">
+      <label><input type="radio" name="overdue5y" value="无"> 无</label>
+      <label><input type="radio" name="overdue5y" value="有"> 有</label>
+    </div>
+  </div>
+</div>
+<div class="field">
+  <div class="field-row">
+    <span class="field-label">当前逾期</span>
+    <div class="options">
+      <label><input type="radio" name="currentOverdue" value="无"> 无</label>
+      <label><input type="radio" name="currentOverdue" value="有"> 有</label>
+    </div>
+  </div>
+</div>
+<div class="field">
+  <div class="field-row">
+    <span class="field-label">近2年逾期</span>
+    <span class="inline-text">连续</span>
+    <input type="text" id="od2yConsecutive" class="small-input" placeholder="次"> 次
+    <span class="inline-text">/ 累计</span>
+    <input type="text" id="od2yTotal" class="small-input" placeholder="次"> 次
+  </div>
+</div>
+<div class="field">
+  <div class="field-row">
+    <span class="field-label">呆账/代偿/止付</span>
+    <div class="options">
+      <label><input type="radio" name="badRecord" value="无"> 无</label>
+      <label><input type="radio" name="badRecord" value="有"> 有</label>
+    </div>
+  </div>
+</div>
+<div class="field">
+  <div class="field-row">
+    <span class="field-label">被执行/失信</span>
+    <div class="options">
+      <label><input type="radio" name="zhixing" value="无"> 无</label>
+      <label><input type="radio" name="zhixing" value="有"> 有</label>
+    </div>
+  </div>
+</div>
+<div class="field">
+  <div class="field-row" style="flex-wrap:wrap;gap:4px 12px">
+    <span class="field-label">征信查询</span>
+    <span>近1月 <input type="text" id="query1m" class="small-input" placeholder="次"> 次</span>
+    <span>近2月 <input type="text" id="query2m" class="small-input" placeholder="次"> 次</span>
+    <span>近3月 <input type="text" id="query3m" class="small-input" placeholder="次"> 次</span>
+    <span>近半年 <input type="text" id="query6m" class="small-input" placeholder="次"> 次</span>
+  </div>
+</div>
+<div class="field">
+  <div class="field-row">
+    <span class="field-label">信用卡使用率</span>
+    <input type="text" id="cardUsageRate" class="inline-input" placeholder="%"> %
+  </div>
+</div>
+<div class="field">
+  <div class="field-row">
+    <span class="field-label">近3月先息到期</span>
+    <div class="options">
+      <label><input type="radio" name="interestFirstDue" value="无"> 无</label>
+      <label><input type="radio" name="interestFirstDue" value="有"> 有</label>
+    </div>
+    <span class="cond" id="interestFirstSpan">
+      <span class="inline-text">（</span>
+      <input type="text" id="interestFirstAmount" class="inline-input" placeholder="万"> 万
+      <span class="inline-text">）</span>
+    </span>
+  </div>
+</div>
+</div>
+
+<!-- 八、经营资质 -->
+<div class="section">
+<div class="section-title">八、经营资质（加分项）</div>
+<div class="field">
+  <div class="field-row">
+    <span class="field-label">科小/高企</span>
+    <div class="options">
+      <label><input type="radio" name="techFirm" value="否"> 否</label>
+      <label><input type="radio" name="techFirm" value="是"> 是</label>
+    </div>
+  </div>
+</div>
+<div class="field">
+  <div class="field-row">
+    <span class="field-label">专精特新</span>
+    <div class="options">
+      <label><input type="radio" name="specialized" value="无"> 无</label>
+      <label><input type="radio" name="specialized" value="有"> 有</label>
+    </div>
+  </div>
+</div>
+<div class="field">
+  <div class="field-row">
+    <span class="field-label">年开票≥500万</span>
+    <div class="options">
+      <label><input type="radio" name="invoice500" value="否"> 否</label>
+      <label><input type="radio" name="invoice500" value="是"> 是</label>
+    </div>
+  </div>
+</div>
+<div class="field">
+  <div class="field-row">
+    <span class="field-label">养殖/种植</span>
+    <div class="options">
+      <label><input type="radio" name="isFarming" value="否"> 否</label>
+      <label><input type="radio" name="isFarming" value="是"> 是</label>
+    </div>
+    <span class="cond" id="farmingDetail">
+      <span class="inline-text">品类：</span>
+      <input type="text" id="farmingType" class="medium-input" placeholder="如：水产、蔬菜等">
+    </span>
+  </div>
+</div>
+</div>
+
+<!-- 九、贷款需求 -->
+<div class="section">
+<div class="section-title">九、贷款需求</div>
+<div class="field">
+  <div class="field-row">
+    <span class="field-label">期望金额</span>
+    <input type="text" id="expectAmount" class="inline-input" placeholder="万"> 万元
+  </div>
+</div>
+<div class="field">
+  <div class="field-row">
+    <span class="field-label">用途</span>
+    <div class="options" style="gap:6px 14px">
+      <label><input type="checkbox" name="purpose" value="扩大经营"> 扩大经营</label>
+      <label><input type="checkbox" name="purpose" value="进货"> 进货</label>
+      <label><input type="checkbox" name="purpose" value="周转"> 周转</label>
+      <label><input type="checkbox" name="purpose" value="设备"> 设备</label>
+      <label><input type="checkbox" name="purpose" value="置换高息贷"> 置换高息贷</label>
+      <label><input type="checkbox" name="purpose" value="其他"> 其他</label>
+    </div>
+  </div>
+</div>
+<div class="field">
+  <div class="field-row">
+    <span class="field-label">期望期限</span>
+    <div class="options">
+      <label><input type="radio" name="expectTerm" value="1年"> 1年</label>
+      <label><input type="radio" name="expectTerm" value="2年"> 2年</label>
+      <label><input type="radio" name="expectTerm" value="3年"> 3年</label>
+    </div>
+  </div>
+</div>
+<div class="field">
+  <div class="field-row">
+    <span class="field-label">期望还款</span>
+    <div class="options">
+      <label><input type="radio" name="expectRepay" value="先息后本"> 先息后本</label>
+      <label><input type="radio" name="expectRepay" value="等额本息"> 等额本息</label>
+      <label><input type="radio" name="expectRepay" value="都可以"> 都可以</label>
+    </div>
+  </div>
+</div>
+</div>
+
+</form>
+
+<div class="submit-area">
+<button class="btn btn-reset" onclick="resetForm()">清空重填</button>
+<button class="btn btn-generate" onclick="generate()">✅ 生成并复制</button>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+<div class="modal">
+<div class="modal-header">
+<h2>📋 客户信息已生成</h2>
+<button onclick="closeModal()" style="background:none;border:none;font-size:24px;cursor:pointer;color:#999">&times;</button>
+</div>
+<div class="modal-body" id="modalBody"></div>
+<div class="modal-footer">
+<button class="btn-close" onclick="closeModal()">重新编辑</button>
+<button class="btn-copy" onclick="copyText()">📋 一键复制</button>
+</div>
+</div>
+</div>
+
+<div class="toast" id="toast">✅ 已复制到剪贴板</div>
+
+<script>
+// Conditional show/hide
+document.querySelectorAll('[name="phoneLocation"]').forEach(r=>r.onchange=function(){document.getElementById('phoneCity').style.display=this.value==='外地'&&this.checked?'':'none'});
+document.querySelectorAll('[name="hukou"]').forEach(r=>r.onchange=function(){document.getElementById('hukouCity').style.display=this.value==='外地'&&this.checked?'':'none'});
+document.querySelectorAll('[name="legalChange"]').forEach(r=>r.onchange=function(){document.getElementById('legalChangeSpan').style.display=this.value==='已变更'&&this.checked?'inline':'none'});
+document.querySelectorAll('[name="hasUnionpay"]').forEach(r=>r.onchange=function(){document.getElementById('unionpayDetail').style.display=this.value==='有'&&this.checked?'block':'none'});
+document.querySelectorAll('[name="hasWxpay"]').forEach(r=>r.onchange=function(){document.getElementById('wxpayDetail').style.display=this.value==='有'&&this.checked?'block':'none'});
+document.querySelectorAll('[name="hasTobacco"]').forEach(r=>r.onchange=function(){document.getElementById('tobaccoDetail').style.display=this.value==='有'&&this.checked?'block':'none'});
+document.querySelectorAll('[name="hasHouse"]').forEach(r=>r.onchange=function(){document.getElementById('houseDetail').style.display=this.value==='有'&&this.checked?'block':'none'});
+document.querySelectorAll('[name="hasMortgage"]').forEach(r=>r.onchange=function(){document.getElementById('mortgageDetail').style.display=this.value==='有'&&this.checked?'inline':'none'});
+document.querySelectorAll('[name="hasGuarantee"]').forEach(r=>r.onchange=function(){var v=this.value==='有'&&this.checked;document.getElementById('guaranteeSpan').style.display=v?'inline':'none';document.getElementById('guaranteeAmount').style.display=v?'inline-block':'none';document.getElementById('guaranteeSpan2').style.display=v?'inline':'none'});
+document.querySelectorAll('[name="interestFirstDue"]').forEach(r=>r.onchange=function(){document.getElementById('interestFirstSpan').style.display=this.value==='有'&&this.checked?'inline':'none'});
+document.querySelectorAll('[name="isFarming"]').forEach(r=>r.onchange=function(){document.getElementById('farmingDetail').style.display=this.value==='是'&&this.checked?'inline':'none'});
+
+function val(id){return document.getElementById(id).value.trim()||'未填'}
+function sel(name){let r=document.querySelector('input[name="'+name+'"]:checked');return r?r.value:'未选'}
+function multi(name){let b=document.querySelectorAll('input[name="'+name+'"]:checked');return b.length?Array.from(b).map(x=>x.value).join('、'):'未选'}
+
+function generate(){
+  let text=`📋 客户情况采集表 — 经营贷
+━━━━━━━━━━━━━━━━━━━━
+
+【一、个人信息】
+姓名：${val('name')}
+年龄：${val('age')}岁
+手机号：${val('phone')}
+手机归属地：${sel('phoneLocation')}${sel('phoneLocation')==='外地'?'（'+val('phoneCity')+'）':''}
+户籍：${sel('hukou')}${sel('hukou')==='外地'?'（'+val('hukouCity')+'）':''}
+婚姻状况：${sel('marital')}
+配偶是否共签：${sel('spouseSign')}
+配偶有无诉讼：${sel('spouseSue')}
+
+【二、企业信息】
+企业名称：${val('companyName')}
+企业类型：${sel('companyType')}
+成立日期：${val('establishedYear')}年${val('establishedMonth')}月（已经营${val('operatingYears')}年）
+所属行业：${val('industry')}
+
+【三、法人/股东身份】
+角色：${sel('role')}
+持股比例：${val('shareRatio')}%
+法人变更：${sel('legalChange')}${sel('legalChange')==='已变更'?'（'+val('legalChangeMonths')+'个月）':''}
+
+【四、经营数据】
+年营业额：约${val('annualRevenue')}万
+年开票金额：约${val('annualInvoice')}万（近12月）
+年纳税金额：约${val('annualTax')}万
+纳税评级：${sel('taxRating')}
+银联收款码：${sel('hasUnionpay')}${sel('hasUnionpay')==='有'?'（入网'+val('unionpayMonths')+'月，月均'+val('unionpayMonthly')+'万/'+val('unionpayTransactions')+'笔）':''}
+微信/支付宝商家码：${sel('hasWxpay')}${sel('hasWxpay')==='有'?'（月均'+val('wxpayMonthly')+'万）':''}
+烟草许可证：${sel('hasTobacco')}${sel('hasTobacco')==='有'?'（'+val('tobaccoLevel')+'档）':''}
+
+【五、资产情况】
+名下房产：${sel('hasHouse')}${sel('hasHouse')==='有'?'（'+val('houseCount')+'套，'+val('houseType')+'）':''}
+经营场地：${sel('businessPlace')}
+名下车产：${sel('hasCar')}
+
+【六、已有贷款 & 信用卡】
+个人信用贷：${val('personalLoanCount')}笔（余额约${val('personalLoanBalance')}万）
+企业经营贷：${val('bizLoanCount')}笔（余额约${val('bizLoanBalance')}万）
+小贷/网贷：${val('wdCount')}笔
+信用卡：${val('cardCount')}张（总额${val('cardTotal')}万，已用${val('cardUsed')}万，使用率${val('cardRate')}%）
+按揭/抵押：${sel('hasMortgage')}${sel('hasMortgage')==='有'?'（'+val('mortBank')+'，'+val('mortAmount')+'万）':''}
+对外担保：${sel('hasGuarantee')}${sel('hasGuarantee')==='有'?'（'+val('guaranteeAmount')+'万）':''}
+总负债：约${val('totalDebt')}万
+
+【七、征信状况】
+近5年逾期：${sel('overdue5y')}
+当前逾期：${sel('currentOverdue')}
+近2年逾期：连续${val('od2yConsecutive')}次 / 累计${val('od2yTotal')}次
+呆账/代偿/止付：${sel('badRecord')}
+被执行/失信：${sel('zhixing')}
+征信查询：近1月${val('query1m')}次 / 近2月${val('query2m')}次 / 近3月${val('query3m')}次 / 近半年${val('query6m')}次
+信用卡使用率：${val('cardUsageRate')}%
+近3月先息到期：${sel('interestFirstDue')}${sel('interestFirstDue')==='有'?'（'+val('interestFirstAmount')+'万）':''}
+
+【八、经营资质（加分项）】
+科小/高企：${sel('techFirm')}
+专精特新：${sel('specialized')}
+年开票≥500万：${sel('invoice500')}
+养殖/种植：${sel('isFarming')}${sel('isFarming')==='是'?'（品类：'+val('farmingType')+'）':''}
+
+【九、贷款需求】
+期望金额：${val('expectAmount')}万元
+用途：${multi('purpose')}
+期望期限：${sel('expectTerm')}
+期望还款：${sel('expectRepay')}
+
+━━━━━━━━━━━━━━━━━━━━
+发给阿奇自动匹配最优产品`;
+
+  document.getElementById('modalBody').innerText=text;
+  document.getElementById('modalOverlay').style.display='flex';
+}
+
+function copyText(){
+  let text=document.getElementById('modalBody').innerText;
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(text).then(()=>showToast()).catch(()=>{
+      fallbackCopy(text);
+    });
+  }else{
+    fallbackCopy(text);
+  }
+}
+function fallbackCopy(text){
+  let ta=document.createElement('textarea');
+  ta.value=text;
+  ta.style.position='fixed';ta.style.left='-9999px';ta.style.top='0';
+  document.body.appendChild(ta);
+  ta.focus();ta.select();
+  try{document.execCommand('copy')}catch(e){}
+  document.body.removeChild(ta);
+  showToast();
+}
+function showToast(){let t=document.getElementById('toast');t.style.display='block';setTimeout(()=>t.style.display='none',2000)}
+function closeModal(){document.getElementById('modalOverlay').style.display='none'}
+function resetForm(){if(confirm('确定清空所有已填内容？')){document.getElementById('form').reset();['phoneCity','hukouCity','legalChangeSpan','unionpayDetail','wxpayDetail','tobaccoDetail','houseDetail','mortgageDetail','guaranteeSpan','guaranteeAmount','guaranteeSpan2','interestFirstSpan','farmingDetail'].forEach(id=>{let e=document.getElementById(id);if(e)e.style.display='none'})}}
+document.getElementById('modalOverlay').onclick=function(e){if(e.target===this)closeModal()}
+</script>
+</body>
+</html>
